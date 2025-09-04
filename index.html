@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Army Agniveer GD Mock 1</title>
+  <style>
+    :root { --primary:#0d6efd; }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#f5f6fa;color:#111}
+    header{padding:16px 20px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.08);position:sticky;top:0;z-index:5}
+    h1{margin:0;font-size:22px}
+    main{max-width:960px;margin:0 auto;padding:16px}
+    .card{background:#fff;border-radius:10px;box-shadow:0 3px 10px rgba(0,0,0,.08);padding:18px}
+    .muted{color:#555}
+    .btn{appearance:none;border:0;border-radius:8px;background:var(--primary);color:#fff;padding:10px 16px;font-weight:600;cursor:pointer}
+    .btn:disabled{opacity:.6;cursor:not-allowed}
+    .btn.outline{background:transparent;border:2px solid var(--primary);color:var(--primary)}
+    .btn-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+    .timer{font-weight:700}
+    .qtext{margin:0 0 12px 0;font-size:18px}
+    .opt{margin:8px 0;display:flex;gap:8px;align-items:flex-start}
+    .opt input{margin-top:3px}
+    .status{margin:10px 0}
+    hr{border:none;border-top:1px solid #e7e7e7;margin:16px 0}
+    .good{color:#1f883d;font-weight:700}
+    .bad{color:#d1242f;font-weight:700}
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Army Agniveer GD Mock 1</h1>
+</header>
+
+<main>
+  <!-- Start Screen -->
+  <section id="start" class="card">
+    <h2>Mock 1 – निर्देश</h2>
+    <ul>
+      <li>कुल समय: <b>60 मिनट</b></li>
+      <li>कुल प्रश्न: <b>50</b></li>
+      <li>एक समय में <b>1 प्रश्न</b> दिखेगा</li>
+      <li>कभी भी <b>Submit</b> कर सकते हैं; समय समाप्त होने पर स्वतः Submit होगा</li>
+    </ul>
+    <button class="btn" onclick="startTest()">Start Test</button>
+  </section>
+
+  <!-- Quiz Screen -->
+  <section id="quiz" class="card" style="display:none;">
+    <div class="status">
+      ⏰ शेष समय: <span id="timer" class="timer">60:00</span>
+      &nbsp;&nbsp;|&nbsp;&nbsp; प्रश्न <span id="qNo">1</span> / <span id="qTotal">50</span>
+    </div>
+    <hr/>
+    <p id="qText" class="qtext"></p>
+    <div id="options"></div>
+
+    <div class="btn-row">
+      <button class="btn outline" onclick="prevQ()">⬅ पिछला</button>
+      <button class="btn outline" onclick="nextQ()">➡ अगला</button>
+      <button class="btn" onclick="submitTest()">✅ Submit</button>
+    </div>
+  </section>
+
+  <!-- Result Screen -->
+  <section id="result" class="card" style="display:none;">
+    <h2>परिणाम</h2>
+    <p class="muted">आपका स्कोर: <b id="score"></b></p>
+    <hr/>
+    <div id="review"></div>
+    <div class="btn-row">
+      <button class="btn" onclick="resetAll()">🏠 फिर से शुरू करें</button>
+    </div>
+  </section>
+</main>
+
+<script>
+  // ================== DATA (Mock 1 – 50 Questions) ==================
+  const QUESTIONS = [
+    {q:"भारत का राष्ट्रीय खेल कौन सा है?", opt:["हॉकी","क्रिकेट","कबड्डी","फुटबॉल"], ans:"हॉकी"},
+    {q:"भारत की आज़ादी कब मिली?", opt:["1945","1947","1950","1962"], ans:"1947"},
+    {q:"भारतीय संविधान कब लागू हुआ?", opt:["26 जनवरी 1950","15 अगस्त 1947","2 अक्टूबर 1948","26 नवम्बर 1949"], ans:"26 जनवरी 1950"},
+    {q:"ताजमहल कहाँ स्थित है?", opt:["दिल्ली","आगरा","जयपुर","लखनऊ"], ans:"आगरा"},
+    {q:"भारत का राष्ट्रीय पशु कौन सा है?", opt:["शेर","बाघ","हाथी","नीलगाय"], ans:"बाघ"},
+    {q:"भारत का राष्ट्रीय पक्षी कौन सा है?", opt:["मोर","तोता","कबूतर","कोयल"], ans:"मोर"},
+    {q:"महात्मा गांधी का जन्म कब हुआ?", opt:["1869","1872","1875","1880"], ans:"1869"},
+    {q:"संविधान सभा के अध्यक्ष कौन थे?", opt:["राजेन्द्र प्रसाद","डॉ. अंबेडकर","नेहरू","पटेल"], ans:"राजेन्द्र प्रसाद"},
+    {q:"भारतीय संसद कितने सदनों से मिलकर बनी है?", opt:["1","2","3","4"], ans:"2"},
+    {q:"लोकसभा का कार्यकाल कितने वर्षों का होता है?", opt:["3","4","5","6"], ans:"5"},
+    {q:"क्षेत्रफल के आधार पर सबसे बड़ा राज्य?", opt:["उत्तर प्रदेश","महाराष्ट्र","राजस्थान","मध्य प्रदेश"], ans:"राजस्थान"},
+    {q:"जनसंख्या के आधार पर सबसे बड़ा राज्य?", opt:["बिहार","उत्तर प्रदेश","महाराष्ट्र","पश्चिम बंगाल"], ans:"उत्तर प्रदेश"},
+    {q:"भारत का सबसे छोटा राज्य?", opt:["सिक्किम","त्रिपुरा","गोवा","मणिपुर"], ans:"गोवा"},
+    {q:"भारतीय सेना का मुख्यालय?", opt:["मुंबई","कोलकाता","नई दिल्ली","चेन्नई"], ans:"नई दिल्ली"},
+    {q:"'जय जवान जय किसान' नारा किसने दिया?", opt:["नेहरू","लाल बहादुर शास्त्री","गांधी","सुभाष बोस"], ans:"लाल बहादुर शास्त्री"},
+    {q:"भारत का पहला प्रधानमंत्री?", opt:["नेहरू","पटेल","राजेन्द्र प्रसाद","गांधी"], ans:"नेहरू"},
+    {q:"भारत का पहला राष्ट्रपति?", opt:["नेहरू","राजेन्द्र प्रसाद","राधाकृष्णन","डॉ. अंबेडकर"], ans:"राजेन्द्र प्रसाद"},
+    {q:"डॉ. भीमराव अंबेडकर को जाना जाता है:", opt:["भारत रत्न","संविधान निर्माता","लोकनायक","नेताजी"], ans:"संविधान निर्माता"},
+    {q:"स्वतंत्र भारत का पहला गवर्नर जनरल?", opt:["लॉर्ड माउंटबेटन","सी. राजगोपालाचारी","डब्ल्यू. वेवेल","नेहरू"], ans:"लॉर्ड माउंटबेटन"},
+    {q:"पहले भारतीय गवर्नर जनरल?", opt:["राजगोपालाचारी","राजेन्द्र प्रसाद","नेहरू","पटेल"], ans:"राजगोपालाचारी"},
+    {q:"राष्ट्रीय फूल?", opt:["गुलाब","कमल","चंपा","सूरजमुखी"], ans:"कमल"},
+    {q:"राष्ट्रीय वृक्ष?", opt:["बरगद","पीपल","नीम","आम"], ans:"बरगद"},
+    {q:"राष्ट्रीय फल?", opt:["सेब","केला","आम","संतरा"], ans:"आम"},
+    {q:"राष्ट्रीय गान किसने लिखा?", opt:["रवीन्द्रनाथ टैगोर","बंकिमचंद्र चट्टोपाध्याय","गांधी","नेहरू"], ans:"रवीन्द्रनाथ टैगोर"},
+    {q:"राष्ट्रीय गीत?", opt:["वंदे मातरम्","जन गण मन","सारे जहाँ से अच्छा","मधुर मनोहर"], ans:"वंदे मातरम्"},
+    {q:"'वंदे मातरम्' के लेखक?", opt:["बंकिमचंद्र चट्टोपाध्याय","रवीन्द्रनाथ टैगोर","गांधी","नेहरू"], ans:"बंकिमचंद्र चट्टोपाध्याय"},
+    {q:"पहली महिला प्रधानमंत्री?", opt:["सोनिया गांधी","प्रतिभा पाटिल","इंदिरा गांधी","सरोजिनी नायडू"], ans:"इंदिरा गांधी"},
+    {q:"पहली महिला राष्ट्रपति?", opt:["प्रतिभा पाटिल","सरोजिनी नायडू","सुषमा स्वराज","मीरा कुमार"], ans:"प्रतिभा पाटिल"},
+    {q:"भारत का पहला उपग्रह?", opt:["आर्यभट्ट","भास्कर","रोहिणी","इनसैट"], ans:"आर्यभट्ट"},
+    {q:"ISRO की स्थापना?", opt:["1960","1965","1969","1972"], ans:"1969"},
+    {q:"वायु सेना दिवस?", opt:["26 जनवरी","8 अक्टूबर","15 अगस्त","1 जुलाई"], ans:"8 अक्टूबर"},
+    {q:"नौसेना दिवस?", opt:["4 दिसम्बर","10 नवम्बर","15 अगस्त","26 जनवरी"], ans:"4 दिसम्बर"},
+    {q:"सेना दिवस?", opt:["15 जनवरी","26 जनवरी","2 अक्टूबर","23 मार्च"], ans:"15 जनवरी"},
+    {q:"पहले C-in-C (भारतीय सेना)?", opt:["के.एम. करियप्पा","सुब्रतो मुखर्जी","सम मानेकशॉ","लॉर्ड माउंटबेटन"], ans:"के.एम. करियप्पा"},
+    {q:"पहली पंचवर्षीय योजना कब?", opt:["1951","1955","1960","1965"], ans:"1951"},
+    {q:"हरित क्रांति संबंधित:", opt:["गेहूँ और धान उत्पादन","कपास","गन्ना","दाल"], ans:"गेहूँ और धान उत्पादन"},
+    {q:"श्वेत क्रांति:", opt:["दूध उत्पादन","गेहूँ","तेल","कपास"], ans:"दूध उत्पादन"},
+    {q:"पहली महिला गवर्नर?", opt:["सरोजिनी नायडू","प्रतिभा पाटिल","सुषमा स्वराज","इंदिरा गांधी"], ans:"सरोजिनी नायडू"},
+    {q:"पहले मुख्य न्यायाधीश?", opt:["राजेन्द्र प्रसाद","हरिलाल जे. कांनिया","एम. हिदायतुल्लाह","बी.के. मुखर्जी"], ans:"हरिलाल जे. कांनिया"},
+    {q:"पहली रेल कब चली?", opt:["1853","1857","1860","1870"], ans:"1853"},
+    {q:"पहली मेट्रो रेल (भारत)?", opt:["1982","1984","1990","1995"], ans:"1984"},
+    {q:"पहली बुलेट ट्रेन परियोजना?", opt:["मुंबई-अहमदाबाद","दिल्ली-वाराणसी","चेन्नई-बेंगलुरु","कोलकाता-पटना"], ans:"मुंबई-अहमदाबाद"},
+    {q:"सबसे बड़ा बांध?", opt:["भाखड़ा नंगल","तेहरी","सरदार सरोवर","हीराकुंड"], ans:"भाखड़ा नंगल"},
+    {q:"सबसे बड़ा मंदिर (वास्तुकला प्रसिद्ध)?", opt:["अक्षरधाम","जगन्नाथ","कोणार्क","बृहदेश्वर"], ans:"बृहदेश्वर"},
+    {q:"साक्षरता में सबसे आगे राज्य?", opt:["केरल","गोवा","दिल्ली","महाराष्ट्र"], ans:"केरल"},
+    {q:"सबसे बड़ा रेगिस्तान (भारत)?", opt:["सहारा","थार","गोबी","काला"], ans:"थार"},
+    {q:"सबसे लंबी समुद्री तट रेखा (राज्य)?", opt:["गुजरात","तमिलनाडु","महाराष्ट्र","आंध्र प्रदेश"], ans:"गुजरात"},
+    {q:"सबसे बड़ा बंदरगाह (ट्रस्ट)?", opt:["मुंबई","कोलकाता","चेन्नई","कांडला"], ans:"मुंबई"},
+    {q:"भारत का सबसे ऊँचा पर्वत शिखर (भारत सीमा में)?", opt:["एवरेस्ट","कंचनजंगा","नंदा देवी","के-2"], ans:"कंचनजंगा"},
+    {q:"भारत पर पहला विदेशी आक्रमणकारी (प्रसिद्ध)?", opt:["अलेक्जेंडर","चंगेज खान","तैमूर","महमूद गजनवी"], ans:"अलेक्जेंडर"}
+  ];
+
+  // ================== STATE ==================
+  let idx = 0;
+  const total = QUESTIONS.length;
+  const answers = Array(total).fill(null);
+  let time = 60 * 60; // 60 minutes
+  let tick = null;
+
+  // ================== UI HOOKS ==================
+  const $ = (id) => document.getElementById(id);
+  const $start = $("start"), $quiz = $("quiz"), $result = $("result");
+  const $timer = $("timer"), $qNo = $("qNo"), $qTotal = $("qTotal"), $qText = $("qText"), $opts = $("options");
+  $qTotal.textContent = total;
+
+  // ================== FLOW ==================
+  function startTest(){
+    $start.style.display = "none";
+    $quiz.style.display = "block";
+    render();
+    startTimer();
+  }
+
+  function render(){
+    const q = QUESTIONS[idx];
+    $qNo.textContent = idx + 1;
+    $qText.textContent = `प्रश्न ${idx+1}: ${q.q}`;
+    // options
+    let html = "";
+    q.opt.forEach((o,i)=>{
+      const checked = (answers[idx] === o) ? "checked" : "";
+      html += `
+        <label class="opt">
+          <input type="radio" name="q${idx}" value="${o}" ${checked}
+            onclick="answers[${idx}]='${o}'">
+          <span>${o}</span>
+        </label>
+      `;
+    });
+    $opts.innerHTML = html;
+  }
+
+  function nextQ(){ if(idx < total-1){ idx++; render(); } }
+  function prevQ(){ if(idx > 0){ idx--; render(); } }
+
+  function startTimer(){
+    clearInterval(tick);
+    tick = setInterval(()=>{
+      time--;
+      const m = Math.floor(time/60);
+      const s = time%60;
+      $timer.textContent = `${m}:${s<10?'0':''}${s}`;
+      if(time<=0){ clearInterval(tick); submitTest(); }
+    },1000);
+  }
+
+  function submitTest(){
+    clearInterval(tick);
+    // score
+    let score = 0, review = "";
+    QUESTIONS.forEach((q,i)=>{
+      const ua = answers[i];
+      if(ua === q.ans) score++;
+      const correct = q.ans;
+      const good = ua === correct;
+      review += `
+        <p><b>Q${i+1}.</b> ${q.q}<br/>
+        आपका उत्तर: <span class="${good?'good':'bad'}">${ua ?? "नहीं चुना"}</span><br/>
+        सही उत्तर: <b>${correct}</b></p><hr/>
+      `;
+    });
+    $("score").textContent = `${score}/${total}`;
+    $("review").innerHTML = review;
+    $quiz.style.display = "none";
+    $result.style.display = "block";
+  }
+
+  function resetAll(){
+    idx = 0; time = 60*60; answers.fill(null);
+    $result.style.display = "none";
+    $start.style.display = "block";
+    $timer.textContent = "60:00";
+  }
+
+  // expose for buttons
+  window.startTest = startTest;
+  window.nextQ = nextQ;
+  window.prevQ = prevQ;
+  window.submitTest = submitTest;
+  window.resetAll = resetAll;
+</script>
+
+</body>
+  </html>
